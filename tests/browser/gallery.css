@@ -1,0 +1,36 @@
+/* Presentation only. Each image is an unmodified, full-viewport app capture. */
+body, figure { margin: 0; }
+main { display: grid; place-items: center; height: 100vh; }
+img { display: block; }
+
+.desktop {
+  border-radius: 28px;
+  background:
+    repeating-radial-gradient(ellipse 120% 150% at 10% 142%, transparent 0 35px, #fffddc38 36px 37px, transparent 38px 44px),
+    radial-gradient(ellipse at 97% -8%, #ffedb4 3%, transparent 50%),
+    radial-gradient(ellipse at 2% 98%, #063b33, transparent 62%),
+    linear-gradient(115deg, #53ab8f, #87c9a3 68%, #3e9875);
+}
+
+.desktop figure {
+  padding: 7px;
+  border: 1px solid #ffffff91;
+  border-radius: 24px;
+  background: linear-gradient(150deg, #ffffffac, #d9ffee40 57%, #f4ffed73);
+  box-shadow: 0 24px 48px -12px #042d2570, 0 4px 10px -4px #021c1855;
+}
+
+.desktop img { border-radius: 16px; }
+
+.phone figure {
+  padding: 3px;
+  border: 1px solid #263d35;
+  border-radius: 49px;
+  background: linear-gradient(117deg, #899d91, #1c2425 17%, #52645f 48%, #1b2425 72%, #7f9187);
+  box-shadow: 0 8px 14px -5px #032b2370, 0 1px 3px #00241980, inset 0 0 1px 1px #e3fff794;
+}
+
+.phone img {
+  border: 8px solid #0a100f;
+  border-radius: 45px;
+}

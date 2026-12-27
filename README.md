@@ -4,20 +4,23 @@ Track your net worth across cash, investments, and debt on the web or Android. N
 
 [User guide](docs/guide.md) · [Contributing](CONTRIBUTING.md) · [Releasing](docs/RELEASING.md) · [Security](SECURITY.md)
 
-![Desktop overview with net worth, allocation, largest holdings, and recent activity](docs/overview.webp)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.webp">
+  <img src="docs/overview.webp" alt="NetNest desktop overview showing net worth, allocation across five categories, and the four largest holdings">
+</picture>
 
 ## What you can do
 
 - **See your net worth.** Group holdings by category or asset, subtract liabilities, and choose whether to include illiquid assets.
-- **Track cash flow.** Record income, expenses, transfers, and fees. Plan recurring entries and export a [filtered transaction history](docs/transactions.webp) to CSV.
+- **Track cash flow.** Record income, expenses, and [transfers with fees](docs/transfer-mobile.webp). Plan recurring entries and export a [filtered transaction history](docs/transactions.webp) to CSV.
 - **Compare dates.** Save snapshots and explore the trend by time range or by entry.
 - **Work in multiple currencies.** Set prices by hand or request an update from public providers. Change the display currency without changing how many units you own.
 - **Take your data with you.** Export a full JSON backup and review its contents before restoring on another device.
 
 <p align="center">
-  <img src="docs/overview-mobile.webp" width="31%" alt="Mobile overview in dark mode">
-  <img src="docs/trend-mobile.webp" width="31%" alt="Net worth trend on a phone">
-  <img src="docs/transfer-mobile.webp" width="31%" alt="Mobile transfer form with a fee">
+  <a href="docs/overview-mobile.webp"><img src="docs/overview-mobile.webp" width="32%" alt="Mobile overview with 12 holdings grouped by asset"></a>
+  <a href="docs/trend-mobile.webp"><img src="docs/trend-mobile.webp" width="32%" alt="One-year net worth chart with a September snapshot selected"></a>
+  <a href="docs/expenses-mobile.webp"><img src="docs/expenses-mobile.webp" width="32%" alt="Monthly cash flow and expenses broken down by category"></a>
 </p>
 
 All screenshots use fictional data. A new portfolio starts empty.

@@ -29,7 +29,7 @@ git diff --check
 - `npm test` runs Vitest once. Use `npm run test:watch` while editing.
 - `npm run build` runs TypeScript and builds both the web app and the Android rate worker. Rebuild before running browser tests.
 - The browser suite starts its own preview on `127.0.0.1:4173`. Stop other servers on this port first. On Linux, `npx playwright install --with-deps chromium` also installs browser system dependencies.
-- Run `npm run screenshots` to rebuild and refresh the five WebP images in `docs/`. Review each image before committing it. The [gallery tests](tests/browser/gallery.spec.ts) use a fixed date and [fictional fixtures](tests/fixtures/portfolio.ts). Normal tests leave the images alone.
+- Run `npm run screenshots` to rebuild and refresh the README images in `docs/`. Review each image before committing it. The [gallery tests](tests/browser/gallery.spec.ts) use a fixed date and [fictional fixtures](tests/fixtures/portfolio.ts). The [gallery styles](tests/browser/gallery.css) frame the captures separately from the app. Normal tests leave the images alone.
 - `npm run source:check` flags common private files, generated artifacts, and version mismatches. Review staged paths and contents as well. If a new JSON file is essential to the project, explicitly allow its path in `.gitignore` and `scripts/sources.mjs`.
 
 ## Android development

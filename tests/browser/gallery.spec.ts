@@ -1,47 +1,35 @@
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import type { TrackerState } from '../../src/types';
-import { createPortfolio } from '../fixtures/portfolio';
+import { createGalleryPortfolio } from '../fixtures/portfolio';
 
-function galleryPortfolio(): TrackerState {
-  const portfolio = createPortfolio();
-  const values = [22450, 23800, 23520, 26100, 25400, 26870, 28700, 28000, 29900, 30870, 32150];
-  portfolio.snapshots = values.map((amount, month) => ({
-    id: `month-${month}`, date: new Date(Date.UTC(2025, month + 1, 0, 12)).toISOString(),
-    label: 'Month end', amount, illiquid_amount: 0,
-  }));
-  portfolio.transactions = [
-    { id: 'rent', date: '2026-01-01T09:00:00.000Z', status: 'pending', type: 'expense',
-      category: 'Housing', description: 'Apartment rent', amount: 1250, rate: 1, holdingId: 'checking',
-      repeat: { interval: 'monthly', day: 1 } },
-    { id: 'market', date: '2025-12-17T17:45:00.000Z', status: 'posted', type: 'expense',
-      category: 'Groceries', description: 'Farmers market', amount: 48.5, rate: 1, holdingId: 'checking' },
-    { id: 'save', date: '2025-12-16T12:10:00.000Z', status: 'posted', type: 'transfer',
-      category: 'Savings', description: 'Monthly savings', amount: 400, rate: 0.75, holdingId: 'everyday',
-      toHoldingId: 'reserve', toAmount: 400 },
-    { id: 'pay', date: '2025-12-15T09:00:00.000Z', status: 'posted', type: 'income',
-      category: 'Salary', description: 'Paycheck', amount: 2200, rate: 1, holdingId: 'checking' },
-    { id: 'train', date: '2025-12-12T08:15:00.000Z', status: 'posted', type: 'expense',
-      category: 'Transport', description: 'Transit pass', amount: 120, rate: 0.75, holdingId: 'everyday' },
-    { id: 'exchange', date: '2025-12-09T18:40:00.000Z', status: 'posted', type: 'transfer',
-      category: 'Currency exchange', description: 'Holiday savings', amount: 330, rate: 1, holdingId: 'checking',
-      toHoldingId: 'travel', toAmount: 300, fee: 1.5 },
-    { id: 'freelance', date: '2025-12-05T11:30:00.000Z', status: 'posted', type: 'income',
-      category: 'Freelance', description: 'Design project', amount: 500, rate: 1, holdingId: 'checking' },
-  ];
-  return portfolio;
-}
+const scale = 2;
+const phonePadding = 28;
+// Keep every framed phone at 1:2 while allowing each screen to end on a complete row.
+const phoneViewport = (width: number) => ({ width, height: 2 * (width + phonePadding) });
+
+test.use({ deviceScaleFactor: scale });
 
 test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2025-12-18T10:15:00.000Z'));
+  await page.clock.setFixedTime(new Date('2026-12-18T10:15:00.000Z'));
   await page.addInitScript((portfolio) => {
     localStorage.setItem('netnest.tracker.v1', JSON.stringify(portfolio));
-  }, galleryPortfolio());
+  }, createGalleryPortfolio());
 });
+
+async function writeWebp(page: Page, name: string) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+  const { data } = await session.send('Page.captureScreenshot', {
+    format: 'webp', quality: 92, captureBeyondViewport: true,
+    clip: { x: 0, y: 0, ...page.viewportSize()!, scale },
+  });
+  await writeFile(`docs/${name}.webp`, Buffer.from(data, 'base64'));
+  await session.detach();
+}
 
 // CI exercises these views without writing into the checkout. Only the
 // explicit screenshot command replaces the documentation images.
-async function capture(page: Page, name: string) {
+async function capture(page: Page, name: string, frame?: 'desktop' | 'phone') {
   await expect(page.locator('.storage-warning')).toHaveCount(0);
   await expect(page.locator('ion-content.hydrated')).toBeVisible();
   await page.mouse.move(0, 0);
@@ -53,40 +41,75 @@ async function capture(page: Page, name: string) {
   });
   expect(await page.locator('.page-shell').evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   if (test.info().config.updateSnapshots !== 'all') return;
+  if (!frame) return writeWebp(page, name);
 
-  const session = await page.context().newCDPSession(page);
-  const viewport = page.viewportSize()!;
-  const { data } = await session.send('Page.captureScreenshot', {
-    format: 'webp', quality: 94, captureBeyondViewport: true,
-    clip: { x: 0, y: 0, ...viewport, scale: 1 },
-  });
-  await writeFile(`docs/${name}.webp`, Buffer.from(data, 'base64'));
-  await session.detach();
+  // Frame the finished capture in a separate page so the app layout stays untouched.
+  const screenshot = await page.screenshot({ scale: 'device', animations: 'disabled' });
+  const { width, height } = page.viewportSize()!;
+  const padding = frame === 'desktop' ? 60 : phonePadding;
+  const preview = await page.context().newPage();
+  await preview.setViewportSize({ width: width + 2 * padding, height: height + 2 * padding });
+  await preview.setContent(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+    <main class="${frame}"><figure>
+      <img width="${width}" height="${height}" src="data:image/png;base64,${screenshot.toString('base64')}">
+    </figure></main>`);
+  await preview.addStyleTag({ path: 'tests/browser/gallery.css' });
+  await preview.evaluate(() => document.images[0].decode());
+  await writeWebp(preview, name);
+  await preview.close();
 }
 
-test('desktop portfolio and transaction history', async ({ page }) => {
-  await page.setViewportSize({ width: 1360, height: 880 });
+test('desktop portfolio in both themes and filtered transaction history', async ({ page }) => {
+  await page.setViewportSize({ width: 1224, height: 762 });
   await page.goto('/');
-  await expect(page.locator('.hero-balance')).toHaveText('$33,574.38');
-  await capture(page, 'overview');
-  await page.setViewportSize({ width: 1360, height: 1172 });
+  await expect(page.locator('.hero-balance')).toHaveText('$87,535.75');
+  await expect(page.locator('.overview-panels')).toBeInViewport({ ratio: 1 });
+  await capture(page, 'overview', 'desktop');
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
+  await capture(page, 'overview-dark', 'desktop');
+
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await page.setViewportSize({ width: 1368, height: 1266 });
   await page.getByRole('button', { name: 'Transactions', exact: true }).click();
-  await expect(page.locator('button.transaction-grid')).toHaveCount(7);
+  await page.getByLabel('Transaction date range').selectOption('month');
+  await expect(page.locator('button.transaction-grid')).toHaveCount(9);
+  await expect(page.locator('.transaction-history')).toBeInViewport({ ratio: 1 });
   await capture(page, 'transactions');
 });
 
 test.describe('mobile', () => {
-  test.use({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  test.use({ viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true });
 
-  test('dark mode overview and trend', async ({ page }) => {
+  test('allocation by asset and a historical point on the one-year trend', async ({ page }) => {
+    await page.setViewportSize(phoneViewport(448));
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
-    await expect(page.locator('.hero-balance')).toHaveText('$33,574.38');
+    await expect(page.locator('.hero-balance')).toHaveText('$87,535.75');
     await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
-    await capture(page, 'overview-mobile');
+    await page.getByLabel('Group allocation').selectOption('symbol');
+    await expect(page.locator('.allocation-legend')).toContainText('Other assets');
+    await capture(page, 'overview-mobile', 'phone');
+
+    await page.setViewportSize(phoneViewport(442));
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.getByRole('button', { name: 'View trend' }).click();
-    await expect(page.getByRole('slider')).toBeVisible();
-    await capture(page, 'trend-mobile');
+    await page.getByRole('button', { name: '1Y' }).click();
+    await page.getByRole('button', { name: 'Previous point' }).click({ clickCount: 7 });
+    await expect(page.locator('.selected-summary')).toContainText('September 1, 2026');
+    await expect(page.locator('.selected-summary')).toBeInViewport({ ratio: 1 });
+    await capture(page, 'trend-mobile', 'phone');
+  });
+
+  test('monthly expenses by category', async ({ page }) => {
+    await page.setViewportSize(phoneViewport(430));
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/#transactions');
+    await page.getByLabel('Transaction date range').selectOption('month');
+    await page.getByRole('button', { name: /Expenses by category/ }).click();
+    await expect(page.locator('.checkpoint > strong')).toHaveText('$2,815.75');
+    await expect(page.locator('.category-breakdown')).toBeInViewport({ ratio: 1 });
+    await capture(page, 'expenses-mobile', 'phone');
   });
 
   test('a cross-currency transfer with a fee', async ({ page }) => {
@@ -98,12 +121,12 @@ test.describe('mobile', () => {
     await presented;
     await page.getByLabel('From holding').selectOption('checking');
     await page.getByLabel('To holding').selectOption('travel');
-    await page.getByLabel('Amount (USD)').fill('330');
-    await page.getByLabel('Fee (USD, optional)').fill('1.50');
-    await page.getByLabel('Description').fill('Holiday savings');
+    await page.getByLabel('Amount (USD)').fill('440');
+    await page.getByLabel('Fee (USD, optional)').fill('2.50');
+    await page.getByLabel('Description').fill('Ski trip');
     await page.getByLabel('Category', { exact: true }).selectOption('Savings');
     await page.getByRole('heading', { name: 'Add transaction' }).click();
-    await expect(page.getByLabel('Received (EUR)')).toHaveValue('300');
+    await expect(page.getByLabel('Received (EUR)')).toHaveValue('400');
     await capture(page, 'transfer-mobile');
   });
 });
