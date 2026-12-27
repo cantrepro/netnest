@@ -10,7 +10,7 @@ Skip this section for subsequent releases. Start in the prepared source director
 npm run source:check &&
 npm run source:copy -- ../netnest &&
 cd ../netnest &&
-git init -b main &&
+git init -b master &&
 git add --all &&
 git update-index --chmod=+x android/gradlew scripts/package-release.sh &&
 git diff --cached --check
@@ -56,14 +56,14 @@ gh repo create netnest --public --source=. --remote=origin --push \
 
 ```sh
 git remote add origin https://github.com/OWNER/netnest.git
-git push -u origin main
+git push -u origin master
 ```
 
 ## 2. Configure GitHub
 
-- Confirm **main** is the default branch. Check the rendered README, screenshots, license, and repository description. Suggested topics include `personal-finance`, `net-worth`, `local-first`, `ionic`, `capacitor`, `react`, and `android`.
+- Confirm **master** is the default branch. Check the rendered README, screenshots, license, and repository description. Suggested topics include `personal-finance`, `net-worth`, `local-first`, `ionic`, `capacitor`, `react`, and `android`.
 - In **Settings → Actions → General**, allow the pinned actions used by [CI](../.github/workflows/ci.yml), including Gradle and the Android emulator runner. The workflow requests read-only repository contents. Check that **Web** and **Android** both pass on the first push.
-- In **Settings → Rules → Rulesets**, create an active [branch ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) for `main`. Block deletion and force pushes. Require pull requests and the **Web** and **Android** status checks once they have run. A solo maintainer can require zero approving reviews. If you protect `v*` tags, restrict updates and deletion while leaving tag creation available to the release maintainer.
+- In **Settings → Rules → Rulesets**, create an active [branch ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) for `master`. Block deletion and force pushes. Require pull requests and the **Web** and **Android** status checks once they have run. A solo maintainer can require zero approving reviews. If you protect `v*` tags, restrict updates and deletion while leaving tag creation available to the release maintainer.
 - Review [repository security features](https://docs.github.com/en/code-security/getting-started/github-security-features). Enable private vulnerability reporting, Dependabot alerts and security updates, secret scanning, and push protection where available. Weekly dependency updates are configured in [dependabot.yml](../.github/dependabot.yml).
 
 ## 3. Prepare a signing key for Android
@@ -87,8 +87,8 @@ Keep an encrypted backup of the keystore and protect the password separately. Re
 Confirm that `package.json`, `package-lock.json`, Android `versionName`, and [release notes](releases/v1.0.0.md) agree. Android `versionCode` starts at `1` and must increase for every subsequent public build. Wait for a green CI run on the exact commit you intend to tag.
 
 ```sh
-git switch main
-git pull --ff-only origin main
+git switch master
+git pull --ff-only origin master
 git status --short
 git log -1 --oneline
 npm run source:check
