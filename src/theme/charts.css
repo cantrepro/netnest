@@ -1,0 +1,251 @@
+.chart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(330px, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.segmented {
+  display: flex;
+  align-items: center;
+  border-radius: 11px;
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 4px;
+  gap: 2px;
+}
+
+.segmented button {
+  border-radius: 8px;
+  color: var(--text-secondary);
+  padding-inline: 15px;
+  min-height: 34px;
+  font-size: 0.875rem;
+  font-weight: 560;
+}
+
+.segmented button:hover { color: var(--accent); }
+.segmented button[aria-pressed=true] {
+  color: var(--accent);
+  background: var(--surface-raised);
+  box-shadow: 0 1px 4px #112d2521;
+  font-weight: 680;
+}
+
+.ion-palette-dark .segmented button[aria-pressed=true] {
+  color: var(--text-primary);
+  background: #385d50;
+}
+
+.chart-range-picker button {
+  min-height: 30px;
+  padding-inline: 13px;
+  font-size: 0.8125rem;
+}
+
+.detailed-chart-card {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+.detailed-chart-card .section-heading { flex-wrap: wrap; }
+.detailed-chart-card h2 { margin-right: auto; }
+
+.chart-total {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.chart-total strong {
+  font-size: 2.25rem;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.chart-change {
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  font-size: 0.8125rem;
+  font-weight: 660;
+  color: var(--accent);
+  background: var(--surface-tint);
+}
+
+.chart-change.is-negative {
+  color: var(--ion-color-danger);
+  background: color-mix(in srgb, currentColor 10%, var(--surface));
+}
+
+.chart-change .lucide { width: 16px; height: 16px; }
+.chart-caption, .chart-interaction-hint {
+  margin-top: 5px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* The SVG coordinates match the container width, including the tick labels. */
+.detailed-chart-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.detailed-chart {
+  width: 100%;
+  color: var(--accent-bright);
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: crosshair;
+  border-radius: 8px;
+}
+
+.detailed-chart text {
+  user-select: none;
+  font-size: 12px;
+  fill: var(--text-secondary);
+}
+
+.chart-grid-tick line {
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 4;
+}
+
+.chart-line {
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.chart-selection {
+  pointer-events: none;
+}
+
+.chart-selection-guide {
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+
+.chart-selection-halo {
+  fill: currentColor;
+  opacity: 0.2;
+}
+
+.chart-selection-core {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.chart-tooltip {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.detailed-chart:is(:focus, :active) .chart-tooltip { opacity: 1; }
+@media (hover: hover) {
+  .detailed-chart:hover .chart-tooltip { opacity: 1; }
+}
+
+.chart-tooltip rect { fill: var(--text-primary); }
+
+.chart-tooltip .chart-tooltip-label {
+  fill: var(--surface);
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.chart-tooltip .chart-tooltip-value {
+  fill: var(--surface);
+  font-weight: 660;
+  font-size: 17px;
+}
+
+.chart-interaction-hint {
+  text-align: center;
+  font-size: 0.8125rem;
+  margin-top: 18px;
+}
+
+.point-controls { display: flex; gap: 7px; }
+.point-controls .icon-button { width: 35px; min-height: 35px; }
+.point-controls .lucide { width: 16px; height: 16px; }
+
+.selected-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 16px 0;
+  border-radius: 12px;
+  background: var(--surface-tint);
+  color: var(--accent);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.selected-summary strong:last-child {
+  color: var(--text-primary);
+  margin-top: 6px;
+  font-size: 1.5rem;
+  letter-spacing: -0.025em;
+}
+
+.chart-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  padding-block: 11px;
+}
+
+.chart-stat + .chart-stat { border-top: var(--stroke); }
+.chart-stat:last-child { padding-bottom: 0; }
+.chart-stat small { display: block; margin-top: 3px; color: var(--text-tertiary); }
+
+.chart-stat strong {
+  font-size: 0.9375rem;
+  text-align: right;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.range-stats h2 { margin-bottom: 10px; }
+
+@media (max-width: 960px) {
+  .chart-layout { grid-template-columns: minmax(0, 1fr); }
+  .chart-layout .page-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 670px) {
+  .net-worth-chart-shell .page-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .net-worth-chart-shell .page-actions { display: block; }
+  .segmented button { padding-inline: 4px; flex: 1; font-size: 0.8125rem; }
+  .chart-layout .page-column { display: flex; }
+  .detailed-chart-card .section-heading { row-gap: 12px; }
+  .chart-range-picker { flex-basis: 100%; }
+  .chart-total strong { font-size: 1.75rem; }
+  .detailed-chart text:not(.chart-tooltip-value) { font-size: 11px; }
+  .chart-caption, .chart-interaction-hint { font-size: 0.8125rem; }
+  .chart-interaction-hint { margin-top: 10px; }
+}

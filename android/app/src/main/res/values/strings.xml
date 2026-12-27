@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NetNest</string>
+    <string name="updating_rates">Updating rates</string>
+    <string name="title_activity_main">NetNest</string>
+</resources>

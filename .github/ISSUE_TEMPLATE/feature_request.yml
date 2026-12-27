@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an improvement to NetNest
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do?
+      description: Describe the task with fictional data. Please keep financial records and backups private.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How could NetNest support this?
+    validations:
+      required: true

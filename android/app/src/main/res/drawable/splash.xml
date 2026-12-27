@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scale the mark from assets/splash.svg independently of screen orientation. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/appBackground" />
+    <item android:width="320dp" android:height="320dp" android:gravity="center">
+        <vector
+            android:width="320dp"
+            android:height="320dp"
+            android:viewportWidth="1000"
+            android:viewportHeight="1000">
+            <path android:fillColor="#EBF5F0" android:pathData="M500,266 a234,234 0,1 1,0 468 a234,234 0,1 1,0 -468" />
+            <path android:fillColor="#D8EDE4" android:pathData="M500,324 a176,176 0,1 1,0 352 a176,176 0,1 1,0 -352" />
+            <group android:translateX="380" android:translateY="380" android:scaleX="6" android:scaleY="6">
+                <path android:fillColor="@color/colorPrimary" android:pathData="M12,1 H28 Q39,1 39,12 V28 Q39,39 28,39 H12 Q1,39 1,28 V12 Q1,1 12,1 Z" />
+                <path android:fillColor="#FFFFFF" android:pathData="M9,31 V13 a4,4 0,0 1,4 -4 h2 l10,13 v-5 h6 v10 a4,4 0,0 1,-4 4 h-2 L15,18 v9 a4,4 0,0 1,-4 4 Z" />
+                <path android:fillColor="@color/colorAccent" android:pathData="M28,7.4 a3.6,3.6 0,1 1,0 7.2 a3.6,3.6 0,1 1,0 -7.2 Z" />
+            </group>
+        </vector>
+    </item>
+</layer-list>

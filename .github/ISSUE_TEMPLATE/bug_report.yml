@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible problem with NetNest
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Use fictional accounts and amounts. Never upload a backup, transaction export, or personal screenshot.
+        For a security or privacy issue, follow SECURITY.md instead.
+  - type: input
+    id: environment
+    attributes:
+      label: NetNest version and platform
+      placeholder: e.g. v1.0.0, Android 15 or Chromium on Linux
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce using fictional data
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true
